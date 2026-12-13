@@ -1,0 +1,44 @@
+{
+    "name": "shoaib06/filament-version-footer",
+    "description": "Collapsible Laravel / Filament / PHP version footer for Filament panels.",
+    "keywords": ["filament", "filament-plugin", "laravel", "version", "footer"],
+    "license": "MIT",
+    "type": "library",
+    "require": {
+        "php": "^8.2",
+        "filament/filament": "^4.0|^5.0",
+        "spatie/laravel-package-tools": "^1.15"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.0|^11.0",
+        "pestphp/pest": "^3.0|^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Shoaib06\\FilamentVersionFooter\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Shoaib06\\FilamentVersionFooter\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "pest"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Shoaib06\\FilamentVersionFooter\\VersionFooterServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
