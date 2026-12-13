@@ -17,17 +17,18 @@ No custom Filament theme needed: the footer ships its own scoped CSS (`.fvf-*`) 
 
 ## Installation
 
-### From a private Git repository
+### From GitHub
+
+The package is not on Packagist, so add the GitHub repository to your project's `composer.json`:
 
 ```json
-// composer.json
 "repositories": [
-    { "type": "vcs", "url": "git@github.com:shoaib06/filament-version-footer.git" }
+    { "type": "vcs", "url": "https://github.com/shoaib06/filament-version-footer" }
 ]
 ```
 
 ```bash
-composer require shoaib06/filament-version-footer
+composer require shoaib06/filament-version-footer:^1.0
 ```
 
 ### From a local folder (development)

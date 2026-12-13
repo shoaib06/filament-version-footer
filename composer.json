@@ -2,7 +2,12 @@
     "name": "shoaib06/filament-version-footer",
     "description": "Collapsible Laravel / Filament / PHP version footer for Filament panels.",
     "keywords": ["filament", "filament-plugin", "laravel", "version", "footer"],
+    "homepage": "https://github.com/shoaib06/filament-version-footer",
     "license": "MIT",
+    "support": {
+        "issues": "https://github.com/shoaib06/filament-version-footer/issues",
+        "source": "https://github.com/shoaib06/filament-version-footer"
+    },
     "type": "library",
     "require": {
         "php": "^8.2",
