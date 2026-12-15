@@ -4,6 +4,7 @@
 
 <style>
     .fvf { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; padding: 1rem 1.5rem; font-size: .75rem; line-height: 1rem; }
+    .fvf--floating { position: fixed; bottom: 1rem; inset-inline-end: 1rem; z-index: 30; padding: 0; }
     .fvf [x-cloak] { display: none !important; }
     .fvf-pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .375rem; margin: 0; padding: 0; list-style: none; }
     .fvf-pill { display: inline-flex; align-items: center; gap: .375rem; padding: .1875rem .625rem; border: 1px solid var(--gray-200, #e5e7eb); border-radius: 9999px; background: #fff; color: var(--gray-500, #6b7280); box-shadow: 0 1px 2px 0 rgb(0 0 0 / .04); white-space: nowrap; }
@@ -21,7 +22,7 @@
     @media (prefers-reduced-motion: reduce) { .fvf-toggle { transition: none; } }
 </style>
 
-<div class="fvf" @if ($collapsed) x-data="{ open: false }" @endif>
+<div class="fvf{{ $floating ? ' fvf--floating' : '' }}" @if ($collapsed) x-data="{ open: false }" @endif>
     <ul
         id="{{ $id }}"
         class="fvf-pills"

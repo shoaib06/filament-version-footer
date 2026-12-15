@@ -19,6 +19,8 @@ class VersionFooterPlugin implements Plugin
 
     protected bool | Closure $visible = true;
 
+    protected bool $floating = false;
+
     public static function make(): static
     {
         return app(static::class);
@@ -60,6 +62,13 @@ class VersionFooterPlugin implements Plugin
         return $this;
     }
 
+    public function floating(bool $condition = true): static
+    {
+        $this->floating = $condition;
+
+        return $this;
+    }
+
     public function visible(bool | Closure $condition): static
     {
         $this->visible = $condition;
@@ -85,6 +94,7 @@ class VersionFooterPlugin implements Plugin
         return view('filament-version-footer::footer', [
             'versions' => $this->getVersions(),
             'collapsed' => $this->collapsed,
+            'floating' => $this->floating,
         ])->render();
     }
 

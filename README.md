@@ -94,6 +94,14 @@ VersionFooterPlugin::make()->visible(fn () => ! app()->isProduction())
 VersionFooterPlugin::make()->visible(fn () => auth()->user()?->hasRole('super_admin'))
 ```
 
+### `floating(bool $condition = true)`
+
+Default `false`. Pins the footer to the bottom corner of the viewport (bottom-right, bottom-left in RTL) instead of the end of the page.
+
+```php
+VersionFooterPlugin::make()->floating()
+```
+
 ## What it shows
 
 - **Laravel**: `app()->version()`

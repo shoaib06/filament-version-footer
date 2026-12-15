@@ -70,6 +70,11 @@ it('renders a toggle only when collapsed', function () {
         ->and($open)->not->toContain('<button')->not->toContain('x-show');
 });
 
+it('adds the floating class only when floating()', function () {
+    expect(VersionFooterPlugin::make()->floating()->render([Dashboard::class]))->toContain('class="fvf fvf--floating"')
+        ->and(VersionFooterPlugin::make()->render([Dashboard::class]))->toContain('class="fvf"');
+});
+
 it('uses a unique id per render', function () {
     $plugin = VersionFooterPlugin::make();
     preg_match('/id="(fvf-[a-z0-9]+)"/', $plugin->render([Dashboard::class]), $a);
