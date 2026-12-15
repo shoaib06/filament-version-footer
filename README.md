@@ -2,8 +2,7 @@
 
 A small, collapsible "version info" footer for Filament panels. Shows Laravel, Filament and PHP versions (plus an optional app version) as minimal pills behind a round info button.
 
-![Screenshot](docs/screenshot.png)
-<!-- TODO: add docs/screenshot.png (collapsed + expanded, light + dark) -->
+![Collapsed and expanded footer in light and dark mode](docs/screenshot.png)
 
 ## Compatibility
 
