@@ -6,6 +6,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
+use Illuminate\Support\Facades\Http;
 use Shoaib06\FilamentVersionFooter\VersionFooterPlugin;
 
 class CustomDashboard extends Dashboard {}
@@ -82,4 +83,39 @@ it('uses a unique id per render', function () {
 
     expect($a[1])->not->toBe($b[1])
         ->and($plugin->render([Dashboard::class]))->toMatch('/aria-controls="fvf-[a-z0-9]+"/');
+});
+
+it('shows an update text for each package with a newer release', function () {
+    $filament = ltrim(InstalledVersions::getPrettyVersion('filament/filament'), 'v');
+    $laravelMajor = (int) app()->version();
+    $filamentMajor = (int) $filament;
+
+    Http::fake([
+        'repo.packagist.org/p2/laravel/framework.json' => Http::response(['packages' => ['laravel/framework' => [
+            ['version_normalized' => ($laravelMajor + 1).'.0.0.0'],
+            ['version_normalized' => $laravelMajor.'.999.0.0-beta1'],
+            ['version_normalized' => $laravelMajor.'.999.0.0'],
+        ]]]),
+        'repo.packagist.org/p2/filament/filament.json' => Http::response(['packages' => ['filament/filament' => [
+            ['version_normalized' => $filament.'.0'], // already latest
+        ]]]),
+        'www.php.net/*' => Http::response(['version' => PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION.'.999']),
+    ]);
+
+    $html = VersionFooterPlugin::make()->render([Dashboard::class]);
+
+    expect($html)
+        ->toContain($laravelMajor.'.999.0 available')
+        ->toContain(PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION.'.999 available')
+        ->and(substr_count($html, 'class="fvf-update"'))->toBe(2);
+});
+
+it('skips the update check when checkForUpdates(false) or offline', function () {
+    Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('offline'));
+
+    expect(VersionFooterPlugin::make()->render([Dashboard::class]))->not->toContain('class="fvf-update"');
+
+    Http::fake();
+    VersionFooterPlugin::make()->checkForUpdates(false)->render([Dashboard::class]);
+    Http::assertNothingSent();
 });

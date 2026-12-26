@@ -93,6 +93,14 @@ VersionFooterPlugin::make()->visible(fn () => ! app()->isProduction())
 VersionFooterPlugin::make()->visible(fn () => auth()->user()?->hasRole('super_admin'))
 ```
 
+### `checkForUpdates(bool $condition = true)`
+
+On by default. Shows "x.y.z available" next to Laravel and Filament (newest stable release in the installed major, from Packagist) and PHP (newest patch of the installed minor, from php.net). Results are cached for 12 hours; failed lookups are cached too and never break the footer. Turn off for servers without outbound internet:
+
+```php
+VersionFooterPlugin::make()->checkForUpdates(false)
+```
+
 ### `floating(bool $condition = true)`
 
 Default `false`. Pins the footer to the bottom corner of the viewport (bottom-right, bottom-left in RTL) instead of the end of the page.

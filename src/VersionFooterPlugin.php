@@ -8,6 +8,8 @@ use Filament\Contracts\Plugin;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\View\PanelsRenderHook;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 
 class VersionFooterPlugin implements Plugin
 {
@@ -20,6 +22,8 @@ class VersionFooterPlugin implements Plugin
     protected bool | Closure $visible = true;
 
     protected bool $floating = false;
+
+    protected bool $checkForUpdates = true;
 
     public static function make(): static
     {
@@ -69,6 +73,13 @@ class VersionFooterPlugin implements Plugin
         return $this;
     }
 
+    public function checkForUpdates(bool $condition = true): static
+    {
+        $this->checkForUpdates = $condition;
+
+        return $this;
+    }
+
     public function visible(bool | Closure $condition): static
     {
         $this->visible = $condition;
@@ -93,6 +104,7 @@ class VersionFooterPlugin implements Plugin
 
         return view('filament-version-footer::footer', [
             'versions' => $this->getVersions(),
+            'updates' => $this->getUpdates(),
             'collapsed' => $this->collapsed,
             'floating' => $this->floating,
         ])->render();
@@ -114,5 +126,53 @@ class VersionFooterPlugin implements Plugin
             'Filament' => $filament ? preg_replace('/^v/i', '', $filament) : null,
             'PHP' => PHP_VERSION,
         ]);
+    }
+
+    /**
+     * Newer releases per label: Laravel/Filament within the installed major, PHP within the installed minor.
+     *
+     * @return array<string, string>
+     */
+    public function getUpdates(): array
+    {
+        if (! $this->checkForUpdates) {
+            return [];
+        }
+
+        $sources = [
+            'Laravel' => fn (string $v): ?string => $this->latestFromPackagist('laravel/framework', $v),
+            'Filament' => fn (string $v): ?string => $this->latestFromPackagist('filament/filament', $v),
+            'PHP' => fn (): ?string => Http::timeout(3)
+                ->get('https://www.php.net/releases/', ['json' => '', 'version' => PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION])
+                ->json('version'),
+        ];
+
+        $updates = [];
+
+        foreach (array_intersect_key($this->getVersions(), $sources) as $label => $installed) {
+            // false caches a failed lookup too, so an offline server doesn't retry on every page load.
+            $latest = Cache::remember(
+                "filament-version-footer.latest.{$label}.{$installed}",
+                now()->addHours(12),
+                fn () => rescue(fn () => $sources[$label]($installed), null, false) ?: false,
+            );
+
+            if (is_string($latest) && version_compare($installed, $latest, '<')) {
+                $updates[$label] = $latest;
+            }
+        }
+
+        return $updates;
+    }
+
+    protected function latestFromPackagist(string $package, string $installed): ?string
+    {
+        return collect(Http::timeout(3)->get("https://repo.packagist.org/p2/{$package}.json")->json("packages.{$package}", []))
+            ->pluck('version_normalized')
+            // Stable tags only (e.g. 12.3.0.0), same major as installed.
+            ->filter(fn ($v): bool => is_string($v) && preg_match('/^(\d+)\.\d+\.\d+\.\d+$/', $v, $m) === 1 && (int) $m[1] === (int) $installed)
+            ->map(fn (string $v): string => preg_replace('/\.\d+$/', '', $v))
+            ->sort('version_compare')
+            ->last();
     }
 }
